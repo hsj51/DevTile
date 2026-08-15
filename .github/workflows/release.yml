@@ -26,6 +26,10 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # Mapped to env because the `secrets` context is not available inside `if:`
+    # expressions — referencing it there makes the whole workflow file invalid.
+    env:
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -62,9 +66,9 @@ jobs:
       - name: Decode signing key
         # Only when the secrets exist. Without them the build falls back to the
         # committed key, which still produces a consistent signature.
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        if: env.KEYSTORE_BASE64 != ''
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/signing.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing.jks"
           echo "KEYSTORE_FILE=$RUNNER_TEMP/signing.jks" >> "$GITHUB_ENV"
 
       - name: Build release APK
