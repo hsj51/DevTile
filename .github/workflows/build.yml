@@ -1,0 +1,83 @@
+name: Dev build
+
+# Every push to a branch produces an installable build, kept as workflow
+# artifacts rather than a release: releases are for things you meant to publish,
+# and one per push would bury them.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  # A newer push to the same branch makes an in-flight build pointless.
+  group: dev-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Work out a version
+        id: version
+        run: |
+          SHA_SHORT="$(git rev-parse --short HEAD)"
+          BRANCH="${GITHUB_REF_NAME//\//-}"
+          echo "name=1.0-dev.${GITHUB_RUN_NUMBER}+${SHA_SHORT}" >> "$GITHUB_OUTPUT"
+          echo "code=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+          echo "label=${BRANCH}-${SHA_SHORT}" >> "$GITHUB_OUTPUT"
+
+      - name: Build debug APK
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+          # Optional: overrides the committed key when the secrets exist.
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Name the APK after the build
+        id: apk
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/debug/app-debug.apk \
+             "out/DevTile-${{ steps.version.outputs.label }}.apk"
+          echo "path=out/DevTile-${{ steps.version.outputs.label }}.apk" >> "$GITHUB_OUTPUT"
+
+      # Two artifacts, so you can grab just the APK when you already have the
+      # scripts, or the bundle when setting up a fresh device.
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DevTile-${{ steps.version.outputs.label }}-apk
+          path: ${{ steps.apk.outputs.path }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Assemble the setup bundle
+        run: |
+          mkdir -p bundle
+          cp "${{ steps.apk.outputs.path }}" bundle/DevTile.apk
+          cp scripts/setup.sh scripts/setup.cmd scripts/README.md bundle/
+          chmod +x bundle/setup.sh
+
+      - name: Upload setup bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: DevTile-${{ steps.version.outputs.label }}-setup
+          path: bundle/
+          if-no-files-found: error
+          retention-days: 30
