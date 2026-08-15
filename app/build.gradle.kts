@@ -1,3 +1,8 @@
+// GitHub Actions sets an absent secret to an EMPTY STRING rather than leaving it
+// unset, so a plain `?:` fallback never fires and the build signs with "" as the
+// password. Blank has to count as absent.
+fun env(name: String): String? = System.getenv(name)?.takeIf { it.isNotBlank() }
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -12,8 +17,8 @@ plugins {
  *  - VERSION_CODE must increase monotonically or Android refuses the update,
  *    so CI passes the run number.
  */
-val versionNameFromEnv: String = System.getenv("VERSION_NAME") ?: "1.0-local"
-val versionCodeFromEnv: Int = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
+val versionNameFromEnv: String = env("VERSION_NAME") ?: "1.0-local"
+val versionCodeFromEnv: Int = env("VERSION_CODE")?.toIntOrNull() ?: 1
 
 android {
     namespace = "dev.hrutvik.devtile"
@@ -35,11 +40,11 @@ android {
             // drops the WRITE_SECURE_SETTINGS grant and every saved network.
             //
             // CI overrides it with secrets when they exist; see .github/workflows.
-            val envStore = System.getenv("KEYSTORE_FILE")
+            val envStore = env("KEYSTORE_FILE")
             storeFile = file(envStore ?: "../keystore/devtile.jks")
-            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "devtile"
-            keyAlias = System.getenv("KEY_ALIAS") ?: "devtile"
-            keyPassword = System.getenv("KEY_PASSWORD") ?: "devtile"
+            storePassword = env("KEYSTORE_PASSWORD") ?: "devtile"
+            keyAlias = env("KEY_ALIAS") ?: "devtile"
+            keyPassword = env("KEY_PASSWORD") ?: "devtile"
         }
     }
 

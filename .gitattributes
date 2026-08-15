@@ -1,0 +1,4 @@
+# Never let eol/text conversion near the signing key.
+*.jks binary
+*.keystore binary
+*.apk binary
