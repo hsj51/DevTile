@@ -85,11 +85,53 @@ Android 13+) plus a self-contained vector for API 24–25, which need no PNGs. A
 grid texture was tried on the background and removed: invisible at launcher size
 is cost without effect.
 
-## Build and install
+## Install
+
+Grab the latest [release](https://github.com/hsj51/DevTile/releases), take the
+`-setup.zip`, unzip, and run `./setup.sh` (or `setup.cmd`). It installs the APK
+sitting beside it and grants the permission below in one go.
+
+Building it yourself is the same as ever:
 
 ```bash
 ./gradlew :app:installDebug
 ```
+
+## Builds are made for you
+
+| Workflow | Fires on | Leaves behind |
+| --- | --- | --- |
+| Dev build | every push and PR | two 30-day artifacts: the bare APK, and the setup bundle |
+| Release | pushing a `v*` tag | a GitHub release with `DevTile-<v>.apk` and `DevTile-<v>-setup.zip` |
+
+Cut a release by tagging, so it is pinned to a commit that exists in the repo:
+
+```bash
+git tag -a v1.1.0 -m "DevTile 1.1.0" && git push origin v1.1.0
+```
+
+There is a `workflow_dispatch` button too, for when you want a build without a
+tag ready.
+
+Dev builds are artifacts rather than releases on purpose — a release per push
+would bury the ones you meant to publish. `versionCode` comes from the run
+number on dev builds and from the version numbers on releases, so it only ever
+climbs.
+
+### Why the signing key is committed
+
+`keystore/devtile.jks` is in the repo, password and all. That is normally a
+mistake; here it is the point. Android refuses to update an app whose signature
+changed, and uninstalling to get around that **drops the
+`WRITE_SECURE_SETTINGS` grant and every saved network** — the two things that
+are annoying to set up again. A fixed key means any build, from anyone's
+machine or from CI, installs straight over any other.
+
+It guards nothing: the app is not on Play, and anyone who wants a DevTile-signed
+APK can build one from this source anyway. If you fork this and it ever does go
+somewhere that matters, set `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`
+and `KEY_PASSWORD` as repo secrets — the workflows pick them up and ignore the
+committed key, no code change needed.
 
 ## Grant the permission (required)
 
