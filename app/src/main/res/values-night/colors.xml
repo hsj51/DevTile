@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Pure-black dark theme. Window is true #000000 so AMOLED pixels are actually
+  off; panels sit a hair above it and are cool-shifted so they read as glass
+  rather than grey.
+-->
+<resources>
+    <color name="ink">#FF000000</color>
+    <color name="panel">#FF0D0F10</color>
+    <color name="panel_pressed">#FF16191B</color>
+    <color name="edge">#FF1C2022</color>
+
+    <color name="text">#FFECEFF1</color>
+    <color name="text_dim">#FF7C878C</color>
+
+    <color name="live">#FF3DDC97</color>
+    <color name="attention">#FFFFB454</color>
+    <color name="danger">#FFFF6B6B</color>
+    <color name="accent">#FF7AA2FF</color>
+    <color name="accent_wash">#1F7AA2FF</color>
+</resources>

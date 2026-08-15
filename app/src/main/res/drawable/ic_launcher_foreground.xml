@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The bracket mark with a live dot between it: the app's whole job is telling you
+  whether something is on, so the identity carries a state light.
+
+  Sized to fill the 72dp adaptive safe zone rather than floating small inside it.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path
+        android:strokeColor="#7AA2FF" android:strokeWidth="7.5"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M44,32 L26,54 L44,76" />
+    <path
+        android:strokeColor="#7AA2FF" android:strokeWidth="7.5"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M64,32 L82,54 L64,76" />
+    <path android:fillColor="#3DDC97"
+        android:pathData="M54,48 a6,6 0 1,0 0,12 a6,6 0 1,0 0,-12 Z" />
+</vector>

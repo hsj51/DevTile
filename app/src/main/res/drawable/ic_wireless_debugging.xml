@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A two-way link, not a Wi-Fi fan.
+
+  The first attempt was stacked arcs in one corner, which is precisely the system
+  Wi-Fi glyph — in a QS panel it sat next to the real Wi-Fi tile and read as a
+  duplicate. Mirrored arcs facing a centre point say "a host and this device are
+  paired over the air", which is what wireless debugging actually is, and can't
+  be mistaken for signal strength.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24"
+    android:tint="#FFFFFFFF">
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M12,10.3 a1.7,1.7 0 1,0 0,3.4 a1.7,1.7 0 1,0 0,-3.4 Z" />
+
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M9.6,8.6 A5.5,5.5 0 0,0 9.6,15.4" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M6.2,5.6 A9.5,9.5 0 0,0 6.2,18.4" />
+
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M14.4,8.6 A5.5,5.5 0 0,1 14.4,15.4" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M17.8,5.6 A9.5,9.5 0 0,1 17.8,18.4" />
+</vector>

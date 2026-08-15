@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Light theme. The dark counterpart in values-night is true #000000 for AMOLED,
+  not a dark grey.
+
+  Brand and state are separate scales on purpose: the accent is never used to
+  mean "on", so a blue control can't be misread as a live indicator.
+-->
+<resources>
+    <color name="ink">#FFFFFFFF</color>
+    <color name="panel">#FFF4F6F8</color>
+    <color name="panel_pressed">#FFE8ECF0</color>
+    <color name="edge">#FFE2E7EB</color>
+
+    <color name="text">#FF10171C</color>
+    <color name="text_dim">#FF5E6B72</color>
+
+    <color name="live">#FF00A868</color>
+    <color name="attention">#FFB06A00</color>
+    <color name="danger">#FFC8372D</color>
+    <color name="accent">#FF3B5BDB</color>
+    <color name="accent_wash">#143B5BDB</color>
+</resources>

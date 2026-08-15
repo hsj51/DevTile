@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pre-adaptive launchers (API 24-25) get the mark on its own rounded ground. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#0B0D0E"
+        android:pathData="M10,1 h28 a9,9 0 0,1 9,9 v28 a9,9 0 0,1 -9,9 h-28 a9,9 0 0,1 -9,-9 v-28 a9,9 0 0,1 9,-9 Z" />
+    <path android:strokeColor="#7AA2FF" android:strokeWidth="3"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M20,15 L13,24 L20,33" />
+    <path android:strokeColor="#7AA2FF" android:strokeWidth="3"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M28,15 L35,24 L28,33" />
+    <path android:fillColor="#3DDC97"
+        android:pathData="M24,21.5 a2.5,2.5 0 1,0 0,5 a2.5,2.5 0 1,0 0,-5 Z" />
+</vector>

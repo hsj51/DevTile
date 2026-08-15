@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Signature|privileged. Grant with:
+         adb shell pm grant dev.hrutvik.devtile android.permission.WRITE_SECURE_SETTINGS -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- Since Android 10 the connected Wi-Fi's SSID is only readable with
+         location permission AND location services on. There is no alternative
+         for a non-system app: the exemptions are signature permissions that
+         `pm grant` can't hand out. Without this, per-Wi-Fi proxy bindings can't
+         work; the rest of the app still does. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Restarts the proxy watcher after a reboot. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- The proxy watcher runs as a foreground service because no cheaper
+         trigger works: JobScheduler batches a self-re-arming 30s job into a
+         ~12h window even in standby bucket ACTIVE, and the periodic APIs floor
+         at 15 minutes. Only registerDefaultNetworkCallback reacts promptly in
+         both directions, and that needs a live process. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <application
+        android:label="DevTile"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:theme="@style/Theme.DevTile">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Long-pressing a QS tile lands here instead of the App info page,
+                 which is SystemUI's fallback when no tile-preferences activity
+                 is declared. MainActivity routes to the right screen using the
+                 tile component SystemUI passes in. -->
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+                <!-- Required: SystemUI sends this without an explicit component
+                     (package-restricted only), and implicit resolution ignores a
+                     filter with no DEFAULT category. -->
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".SetupActivity"
+            android:label="Grant permission"
+            android:exported="false" />
+
+        <service
+            android:name=".DevModeTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_dev_options"
+            android:label="Dev mode"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="false" />
+        </service>
+
+        <service
+            android:name=".DevOptionsTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_developer_options"
+            android:label="Developer options"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <activity
+            android:name=".proxy.ProxyActivity"
+            android:label="Proxy"
+            android:exported="false" />
+
+        <service
+            android:name=".proxy.ProxyTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_proxy"
+            android:label="Proxy"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".proxy.ProxyWatcherService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Applies a per-network HTTP proxy the moment the active network changes, which requires a live default-network callback" />
+        </service>
+
+        <receiver
+            android:name=".proxy.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".WirelessDebuggingTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_wireless_debugging"
+            android:label="Wireless debugging"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".UsbDebuggingTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_usb_debugging"
+            android:label="USB debugging"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
